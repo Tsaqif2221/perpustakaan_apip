@@ -1,24 +1,26 @@
-import React from 'react';
+import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Beranda from './pages/Beranda';
-import DaftarBuku from './pages/DaftarBuku';
-import TambahBuku from './pages/TambahBuku';
-import EditBuku from './pages/EditBuku';
+
+const DaftarBuku = lazy(() => import('./pages/DaftarBuku'));
+const TambahBuku = lazy(() => import('./pages/TambahBuku'));
+const EditBuku = lazy(() => import('./pages/EditBuku'));
 
 function App() {
   return (
-    <div>
+    <>
       <Navbar />
-      <div className="container pb-5">
+      <Suspense fallback={<div className="container py-5 text-center">Memuat halaman...</div>}>
         <Routes>
           <Route path="/" element={<Beranda />} />
           <Route path="/daftar" element={<DaftarBuku />} />
+          <Route path="/buku" element={<DaftarBuku />} />
           <Route path="/tambah" element={<TambahBuku />} />
           <Route path="/edit/:id" element={<EditBuku />} />
         </Routes>
-      </div>
-    </div>
+      </Suspense>
+    </>
   );
 }
 
