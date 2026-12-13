@@ -1,11 +1,15 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
+const CLIENT_AI_KEY = import.meta.env.VITE_AI_CLIENT_KEY ?? '';
 
 async function request(path, options = {}) {
   let res;
   try {
     res = await fetch(`${BASE_URL}${path}`, {
-      headers: options.body ? { 'Content-Type': 'application/json' } : {},
       ...options,
+      headers: {
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {}),
+      },
     });
   } catch {
     throw new Error('Tidak dapat terhubung ke server. Pastikan backend berjalan.');
@@ -33,4 +37,10 @@ export const bukuApi = {
   update: (id, data) =>
     request(`/buku/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   remove: (id) => request(`/buku/${id}`, { method: 'DELETE' }),
+  parseWithAi: (text) =>
+    request('/ai/parse-buku', {
+      method: 'POST',
+      headers: { 'x-api-key': CLIENT_AI_KEY },
+      body: JSON.stringify({ text }),
+    }),
 };
