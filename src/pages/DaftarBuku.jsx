@@ -2,8 +2,11 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { bukuApi } from '../api';
 import { filterDaftarBuku } from '../utils/bukuHelpers';
+import { useAuth } from '../context/AuthContext';
 
 function DaftarBuku() {
+  const { hasRole } = useAuth();
+  const bisaKelola = hasRole('ADMIN', 'PUSTAKAWAN'); // hanya UX; BE tetap memeriksa role
   const [bukuList, setBukuList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -77,9 +80,11 @@ function DaftarBuku() {
     <div className="container py-4">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h2 className="fw-bold mb-0">Daftar Koleksi Buku</h2>
-        <Link to="/tambah" className="btn btn-primary">
-          + Tambah Buku
-        </Link>
+        {bisaKelola && (
+          <Link to="/tambah" className="btn btn-primary">
+            + Tambah Buku
+          </Link>
+        )}
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}
@@ -117,6 +122,7 @@ function DaftarBuku() {
                     </p>
                   )}
 
+                  {bisaKelola && (
                   <div className="mt-auto d-flex gap-2">
                     <Link
                       to={`/edit/${buku.id}`}
@@ -131,6 +137,7 @@ function DaftarBuku() {
                       Hapus
                     </button>
                   </div>
+                  )}
                 </div>
               </div>
             </div>
